@@ -301,3 +301,27 @@ D. COMPLETE CATALOG OF 10 COMMON BUGS & EXACT FIXES:
    Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local, then run:
    node scripts/upload-apk.js
 ================================================================================
+
+
+================================================================================
+5. GRAPHIFY CALL-GRAPH & SURGICAL UI PRESERVATION PROTOCOL:
+================================================================================
+Whenever restyling UI or moving elements to new panels/drawers without breaking:
+
+1. Pre-Flight Graphify Query:
+   graphify query "Who calls <ComponentName> and what props are passed?"
+   graphify path "<ParentPanel>" "<ChildCard>"
+
+2. Invariant Contracts to Preserve 1:1:
+   - Getters/Hooks: useStudySession, useDeckStore, useAuth, useParams.
+   - Event Callers: onClick, onDoubleClick (answer verification), onVoiceToggle.
+   - Type Isolation: Never mix card types (e.g. notes must remain distinct from flashcards).
+
+3. Slot Wrapper Pattern:
+   Wrap existing tested components (<TacticalBottomSheet><ExistingCard /></TacticalBottomSheet>)
+   instead of rebuilding card internals inside a new panel.
+
+4. Baseline Verification:
+   git diff CANONICAL-MAIN-BASE-FINAL -- <modified_file>
+   Verify that only visual CSS/markup is changed and zero functions are dropped.
+================================================================================

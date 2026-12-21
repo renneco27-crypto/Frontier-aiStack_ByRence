@@ -1,0 +1,62 @@
+================================================================================
+GRAPHIFY CALL-GRAPH INSPECTION & SURGICAL UI PRESERVATION GUIDE
+================================================================================
+
+1. THE PROBLEM: WHY UI REDESIGNS PREVIOUSLY BROKE CORE FUNCTIONALITY
+--------------------------------------------------------------------------------
+When developers or AI models are asked to "redesign the UI", "restyle cards", or
+"move elements into a new panel/drawer", they frequently rewrite entire TSX/JSX
+files from scratch. In doing so, they silently drop:
+  * Double-click event handlers (e.g., onDoubleClick to check multiple choice answers).
+  * Type discriminators (causing Notes items to leak into Flashcard counts: 51 vs 10).
+  * Audio/TTS state listeners, speech recognition hooks, and audio playback.
+  * API fallback paths and offline Dexie database sync calls.
+
+2. GRAPHIFY CALL-GRAPH & DEPENDENCY INSPECTION BEFORE TOUCHING UI
+--------------------------------------------------------------------------------
+Before modifying ANY component or moving it between panels, inspect its AST
+callers, getters, and dependencies using Graphify:
+
+A. Query Callers & Upstream Consumers:
+   graphify query "Who calls <ComponentName> and what props are passed?"
+   graphify path "<ParentComponent>" "<TargetComponent>"
+
+B. Extract the Component Contract:
+   1. GETTERS: Every hook read by the component (e.g. useStudySession, useDeckStore,
+      useAuth, useParams, useSearchParams).
+   2. CALLERS / HANDLERS: Every user interaction callback:
+      - onClick / onDoubleClick (e.g. checkAnswer, flipCard)
+      - onAnswer / onScoreUpdate
+      - onVoiceRecord / onTtsSpeak
+      - onNavigate / onDismiss
+   3. TYPE DISCRIMINATORS: How the component differentiates card kinds:
+      - card.type === 'multiple_choice' | 'true_false' | 'enumeration' | 'notes' | 'flashcard'
+      - NEVER flatten or omit the type filter.
+
+3. THE "SURGICAL UI ONLY" PROTOCOL
+--------------------------------------------------------------------------------
+When relocating a component into a new panel (bottom sheet, drawer, modal, sidebar):
+
+RULE 1: THE CONTAINER / PRESENTATIONAL SPLIT
+- Keep business logic in a custom hook (e.g. useMultipleChoice.ts).
+- Keep visuals in the view component (e.g. MultipleChoiceView.tsx).
+- When restyling, modify ONLY the view file. NEVER touch the hook.
+
+RULE 2: THE SLOT WRAPPER PATTERN
+- If moving an existing component into a new drawer/panel, DO NOT re-implement it.
+- Wrap the tested component as a slot or child:
+    <TacticalBottomSheet isOpen={isOpen} onClose={close}>
+      <ExistingComponent {...existingProps} />
+    </TacticalBottomSheet>
+
+RULE 3: SURGICAL DIFF EDITING
+- Never use full-file overwrites (write_file).
+- Use line-by-line replacement (edit_file) targeted solely at Tailwind classes,
+  outer layout flex/grid containers, and visual styles.
+
+RULE 4: GIT BASELINE VERIFICATION
+- After any UI edit, run a contract diff against the golden tag:
+    git diff CANONICAL-MAIN-BASE-FINAL -- <path/to/modified/file>
+- If any functions (- const handleClick, - function checkAnswer) show up in red,
+  REVERT IMMEDIATELY. Only markup and styling should be altered.
+================================================================================
