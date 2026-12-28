@@ -1,12 +1,12 @@
 ---
 name: kinetic-camera-morph
-description: "Masterclass motion design skill for 3D virtual camera rigs, frame-accurate kinetic typography, tilted spatial scrolling, and single-surface UI div morphing. Learn and build zero-slop web animations with CSS 3D transforms, directional velocity blur, diagonal polygon shearing, focal-plane Z-axis pop, and procedural Web Audio synthesis."
-version: 1.0.0
+description: "Masterclass motion design skill for 3D virtual camera rigs, frame-accurate kinetic typography, tilted spatial scrolling, single-surface UI div morphing, and cross-panel relay bridge morphing. Learn and build zero-slop web animations with CSS 3D transforms, directional velocity blur, diagonal polygon shearing, focal-plane Z-axis pop, scroll-scrubbed FLIP bridges, and procedural Web Audio synthesis."
+version: 1.1.0
 ---
 
 # Kinetic Camera & UI Morphing Motion Skill
 
-A masterclass engineering skill for crafting world-class web animations, kinetic typography, 3D camera movements, spatial showcases, and fluid UI morphing in vanilla JavaScript, CSS 3D Transforms, and SVG shaders without heavy dependencies.
+A masterclass engineering skill for crafting world-class web animations, kinetic typography, 3D camera movements, spatial showcases, fluid UI morphing, and cross-panel feature-to-feature bridge transitions in vanilla JavaScript, CSS 3D Transforms, and SVG shaders without heavy dependencies.
 
 ---
 
@@ -17,13 +17,14 @@ Activate this skill whenever:
 - Building **3D virtual camera systems** (pan, tilt, zoom, roll, handheld camera drift, impact shakes, motion blur).
 - Creating **spatial 3D scrolling showcases** (tilted perspective boards, floating cards popping in Z-depth, ribbon pullbacks, depth of field).
 - Developing **fluid UI morphing** where a single container continuously transitions between radically different UI states (buttons, pills, cards, players, sliders, palettes) without layout jumps.
+- Orchestrating **cross-panel relay bridge morphing & feature-to-feature transmutation** (scroll-scrubbed FLIP handoffs, pill-to-3D-plane expansions, `1-to-N` dot/card inflations, radial pole splits, or bezel-pinned Dynamic Island springs).
 - Implementing **diagonal cuts, katana slices, or split elements** using CSS `clip-path: polygon(...)`.
 - Adding **procedural Web Audio sound effects** (sub-bass impacts, blade slashes, haptic ticks) locked to visual frames.
 - Reviewing, refactoring, or elevating frontend motion that feels static, robotic, or "AI-slop".
 
 ---
 
-## The Four Core Motion Pillars
+## The Core Motion Pillars
 
 ```
 +-----------------------------------------------------------------------------+
@@ -40,6 +41,12 @@ Activate this skill whenever:
 |   - Focal-Zone Dynamic Z-Pop  |   - Pixel border-radius matching invariant  |
 |   - Depth-of-Field Blur Mask  |   - Decoupled state layers + exit blur      |
 |   - 4-Phase Camera Loop       |   - Real-time SVG cubic bezier path morphing|
++-------------------------------+---------------------------------------------+
+|  5. Procedural Web Audio      |  6. Cross-Panel Relay Bridge Morphing       |
+|   - Zero-asset SFX synthesis  |   - Fixed #bridge-stage baton handoffs      |
+|   - Frame-locked sub-bass     |   - Container-to-3D-plane expansion         |
+|   - Bandpass slash sweeps     |   - Polygon vertex-count matching invariant |
+|   - Haptic mechanical ticks   |   - 1-to-N inflation, seed-voxel, island    |
 +-----------------------------------------------------------------------------+
 ```
 
@@ -391,6 +398,50 @@ class ProceduralAudioEngine {
 
 ---
 
+## Pillar 6: Cross-Panel Bridge & Feature-to-Feature Relay Morphing
+
+Ensure scroll-driven panels feel physically connected instead of fading elements to zero at section seams. Every transition passes at least one **baton element** across `#bridge-stage` (`position: fixed; inset: 0; pointer-events: none; z-index: 40;`).
+
+### Core Rules
+1. **Anti-Disappearance Law**: Keep both the outgoing anchor (`Panel N`) and incoming anchor (`Panel N+1`) in flow; sample their `getBoundingClientRect()` coordinates and scrub one shared actor across the seam (`0 <= t <= 1`) before handing off.
+2. **Polygon Vertex-Count Matching Invariant**: Companion to `r = h / 2`—both `clip-path: polygon(...)` states must have the **exact same vertex count** and clockwise winding order so CSS never snaps mid-morph.
+3. **Five Reverse-Engineered Morph Primitives**:
+   - **Container-to-3D-Plane Expansion** (`480ms`, `cubic-bezier(0.22, 1, 0.36, 1)`): Exit-blur inner pill text (`120ms`), expand and tilt into a 3D perspective stage, and fade target canvas content during the last `30%`.
+   - **DoF Blur Dissolve** (`240–320ms`): Pair opacity fade with `blur(0 -> 12px)` for scenes with no shared silhouette.
+   - **`1-to-N` Inflation & Radial Pole Ejection**: Inflate timeline dots into full cards/lanterns (`r = h / 2`), or eject `180°` opposite dial/compass poles into dual comparison cards.
+   - **Seed-to-Voxel & Telemetry Shatter**: Bridge text to intricate icons through a centered low-res silhouette seed -> isometric wireframe grid -> lit icon fill; or split glyphs into coordinate boxes -> mosaic -> radial shatter.
+   - **Bezel-Pinned Dynamic Island Spring** (`280–340ms`): Pin top edge flush to `y = 0`, animate width/height/bottom-radii (`overflow: hidden`), delay child reveal `60–90ms` with `blur(4px) -> 0`.
+
+```javascript
+class RelayBridgeActor {
+  constructor(el, anchorA, anchorB) {
+    this.el = el;
+    this.anchorA = anchorA;
+    this.anchorB = anchorB;
+  }
+
+  scrub(rawProgress) {
+    const t = Math.max(0, Math.min(1, rawProgress));
+    const ease = 1 - Math.pow(1 - t, 3);
+    const a = this.anchorA.getBoundingClientRect();
+    const b = this.anchorB.getBoundingClientRect();
+
+    const active = t > 0 && t < 1;
+    this.anchorA.style.opacity = t > 0 ? '0' : '1';
+    this.anchorB.style.opacity = t < 1 ? '0' : '1';
+    this.el.style.opacity = active ? '1' : '0';
+    if (!active) return;
+
+    const lerp = (v0, v1) => v0 + (v1 - v0) * ease;
+    this.el.style.transform = `translate3d(${lerp(a.left, b.left).toFixed(1)}px, ${lerp(a.top, b.top).toFixed(1)}px, 0)`;
+    this.el.style.width = `${lerp(a.width, b.width).toFixed(1)}px`;
+    this.el.style.height = `${lerp(a.height, b.height).toFixed(1)}px`;
+  }
+}
+```
+
+---
+
 ## Production Quality Checklist
 
 Before completing any motion implementation, verify:
@@ -401,6 +452,8 @@ Before completing any motion implementation, verify:
 - [ ] **Decoupled Layers**: Content layers are pinned inside `position: absolute; inset: 0;` so resizing does not trigger ugly text wrapping.
 - [ ] **Polygon Slice Integrity**: Dual-halves sum exactly to 100% of the bounding area before separating along the cut vector.
 - [ ] **Bell-Curve Focal Pop**: Tilted scroll showcases pop cards in Z-space smoothly as they traverse the viewport focal radius.
+- [ ] **Relay Bridge Continuity**: Adjacent panels pass at least one persistent shared actor across `#bridge-stage` instead of fading elements out at section borders.
+- [ ] **Polygon Vertex-Count Matching**: Every tweened `clip-path: polygon(...)` pair uses the exact same vertex count and clockwise winding order.
 - [ ] **Interactive Transport**: Provide timeline scrubber, play/pause (spacebar), and speed toggles for effortless motion review.
 
 ---
@@ -413,3 +466,4 @@ For complete mathematical derivations, architectural diagrams, and comprehensive
 - [3d-spatial-scrolling.md](references/3d-spatial-scrolling.md): Tilted viewport geometry, perspective scroll tracking, focal-plane dynamic Z-axis pop, multi-layer depth-of-field, pullback transitions.
 - [ui-morphing-engine.md](references/ui-morphing-engine.md): Single-surface continuous UI morphing, state geometry configs, decoupled content layers with exit blur, SVG path interpolation, cursor orchestration.
 - [procedural-audio.md](references/procedural-audio.md): Zero-asset Web Audio API SFX engine (sub-bass boom, katana slice noise sweeps, mechanical click/ticks).
+- [cross-panel-bridge-morphing.md](references/cross-panel-bridge-morphing.md): Relay-baton scroll bridges, container-to-3D-plane expansion, polygon vertex-count invariant, `1-to-N` / radial pole splits, seed-to-voxel reveals, Dynamic Island spring, and `ffmpeg` millisecond contact-sheet auditing.
