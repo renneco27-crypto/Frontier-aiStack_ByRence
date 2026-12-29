@@ -1,80 +1,68 @@
 ---
 name: onionskin-reconstruct
-description: "Reconstruct a website/UI screenshot or mockup into clean semantic HTML/CSS using exact font family, weight, size, tracking, color tokens, and layout boxes — NOT pixel-by-pixel vector/CSS tracing. Direct-crops complex images (compasses, dials, illustrations, photos) instead of recreating them, embeds offline WOFF2 fonts, scales native artboard stages with GPU transform for mobile fidelity, and verifies alignment via Difference Onion-Skin + offline 360px mobile checks."
-version: 1.0.0
+description: "Reconstruct a website/UI screenshot or mockup into a rock-solid, truly responsive Flexbox/Grid HTML/CSS website using exact font family, weight, size, tracking, color tokens, and layout hierarchy — NOT fragile position:absolute pixel-by-pixel tracing or transform:scale() posters. Direct-crops complex images (compasses, dials, illustrations, photos) with strict zero-text-leak verification, embeds offline WOFF2 fonts, uses padding-driven buttons, and audits 360px mobile + 135% large-text accessibility + 1440px desktop for zero overlaps."
+version: 1.1.0
 ---
 
-# Onion-Skin UI Reconstruction Skill
+# Responsive UI Reconstruction Skill (Tokens + Direct Crops, Never Fragile Pixel Tracing)
 
-Use this skill whenever recreating a design mockup, preview HTML, or screenshot into real, editable HTML/CSS.
-
----
-
-## Core Rule: Structural Reconstruction, NOT Pixel-by-Pixel Tracing
-
-**Do NOT** try to recreate a website pixel-by-pixel or chase a `0.00` raster diff by turning UI into fragile hacks or tracing illustrations in SVG. Instead, match the **structural design tokens**:
-
-1. **Exact Typography:** Font family, weight (`400`–`900`), cap-height/size, line-height, tracking (`letter-spacing`), and horizontal width ratio.
-2. **Exact Colors & Surfaces:** Background hexes, accent reds/golds, border colors, and soft radial glows sampled directly from the reference.
-3. **Exact Box Geometry:** Container `left/top/width/height`, alignment, border-radius, padding, and gap between text and icons/arrows.
-4. **Copy/Crop Complex Images Directly:** Never recreate illustrations, dials, brass compasses, textured cards, lanterns, or photos with synthetic `<svg>` or CSS shapes. **Just crop them straight from the source image** with clean edges and natural shadows intact.
+Use this skill whenever recreating a design mockup, preview HTML, or screenshot into a real, editable, **mobile-responsive** HTML/CSS website.
 
 ---
 
-## Why Onion-Skin Reconstruction Breaks (Lessons Learned)
+## Core Rule: True Responsive Flexbox/Grid + Exact Design Tokens (NEVER Pixel-by-Pixel `position: absolute`)
 
-These are the exact failure modes that break onion-skin rebuilds — avoid every single one:
+**NEVER** build a website as a `position: absolute` pixel-coordinate poster or shrink a `1920px` fixed artboard with `transform: scale(...)`. On real phones (especially Android WebViews with `115%`–`135%` system font scaling), absolute-positioned text blocks grow and crash straight into neighboring headings, buttons, and images.
 
-| Failure Mode | What Goes Wrong | Rule to Prevent It |
+Instead, recreate the design structurally using:
+1. **Normal Document Flow (Flexbox + CSS Grid + `gap`):** Every heading, subtitle, body paragraph, button, form, and footer column lives in normal flow so text can scale up `135%+` without EVER colliding.
+2. **Exact Typography & Color Tokens:** Match the exact font family, weight (`400`–`900`), tracking, line-height, background hexes, accents, and ambient glows — scaled fluidly with `clamp()`.
+3. **Padding-Driven Buttons & Pills:** NEVER give buttons or pills a hardcoded `width` and `height`. Always use `padding`, `min-height`, and `inline-flex` so text never overflows or wraps awkwardly outside its box.
+4. **Copy/Crop Complex Images Directly:** Never recreate illustrations, dials, brass compasses, textured cards, lanterns, or photos with synthetic `<svg>` or CSS shapes. **Crop them straight from the source image**, keep subjects/faces 100% intact, and scrub **100% of leftover background text pixels** from every crop.
+
+---
+
+## Failure Modes That Break Mobile & Reconstruction (Hard Bans)
+
+| Failure Mode | What Breaks on Real Phones | Mandatory Fix |
 | :--- | :--- | :--- |
-| **1. Recreating complex art (dial / compass)** | Synthetic `<svg>` dials or hand-tuned ellipses drift, clip bezels, lose natural shadows, and never cancel cleanly. | **Copy/crop directly** from the reference image (`p1_dial.png`, `p4_compass.png`). Never rebuild artwork in SVG/CSS. |
-| **2. Aggressive color-keying around subjects** | Removing neutral/bright pixels near an illustration eats the rider's face, highlights, thin ink lines, or shadows. | Keep the entire background-bounded art panel intact whenever no live UI overlaps it. Only erase regions behind real DOM text. |
-| **3. Baked-in text bleeding into crops** | Cropping an image that still contains old text/arrows leaves **double text** (`DIDD YOU`, `Partner: Dogg`, `20277`) under or beside live HTML. | Inspect every crop on a high-contrast background (`#28785a` teal) and wipe/inpaint 100% of old text pixels before layering live HTML. |
-| **4. External CDN fonts in standalone HTML** | Offline mobile HTML viewers block `fonts.googleapis.com`, falling back to thin system `Roboto` — ruining font weight, width, and readability. | **Base64-embed Latin WOFF2 `@font-face` rules** directly inside standalone `.html` files. Verify `document.fonts.check(...)` with `offline: true`. |
-| **5. `cqw` / fluid `font-size` on mobile (`360px`)** | Scaling a `1920px` artboard down via `calc(100cqw / 1920)` shrinks `font-size` to `~4px`. Mobile WebViews clamp small text to `8–10px`, causing buttons to wrap (`Check my / date`) and paragraphs to crash into artwork. | Render each artboard at its **native design resolution** (`1920px`, `720px`, `1288px`) inside `.artboard-stage` and scale uniformly with GPU `transform: scale(var(--scale))`. |
-| **6. Relative flow drift** | Putting a heading, subtitle, body, and CTA button in a single margin-stacked column means a `6px` height delta in the display font pushes every sibling below it off target. | Measure exact element `y` positions and verify each block's bounding box independently — never let display-font leading shift unrelated UI divs. |
-| **7. Desktop-only QA** | Checking only `1920px` desktop misses offline font fallbacks, button wrapping, and HUD occlusion on phones. | Always run a **two-viewport audit**: (a) native `1:1` Difference Onion-Skin, and (b) **`360px` offline mobile** (`offline=True`, `is_mobile=True`). |
-| **8. Occluded overlap sheets** | Drawing dark label pills *inside* the top-left of thumbnails hides logos/headers (`LUCKDAY`, `What is feng shui?`). | Put column labels (`1. Reconstructed`, `2. 50% Onion-Skin`, `3. Difference Cancel`) in a **separate header strip above** every thumbnail. |
+| **1. `position: absolute` text stacks + `transform: scale()`** | Android system text scaling enlarges text inside fixed coordinates, crashing `HORSE?` into subtitles, `Get 2027's` into body text, and clipping headers off the right edge. | Use **Flexbox/Grid normal flow** + `clamp()` typography + `@media (max-width: 900px)` / `(max-width: 640px)` stacking breakpoints. |
+| **2. Fixed `width`/`height` on buttons** | Text overflows or wraps outside the red/white pill when fonts render slightly wider or larger. | Always size buttons with `padding` (e.g. `14px 24px`), `white-space: nowrap`, and `flex-shrink: 0` on icons. |
+| **3. Leftover text pixels inside image crops** | Cropping lanterns or overlays whose bounding boxes overlap old headlines leaves ghost letters (`CH`, `TE`, `DIDD`, `20277`) behind live HTML text. | Wipe strict non-subject corridors below/around images and run an automated pixel leak check (`leaks == 0`) + teal-background visual QA on every cropped PNG. |
+| **4. Recreating complex artwork (dial / compass)** | Synthetic `<svg>` dials or hand-drawn shapes look fake and lose original texture/lighting. | **Direct-crop** complex artwork straight from the reference image. |
+| **5. Aggressive color-keying around faces/subjects** | Stripping bright/neutral pixels near an illustration eats the subject's face or ink outline. | Keep intact rectangular/rounded art panels whenever no live UI overlaps them; when cutting out a subject, flood-fill ONLY exterior background and retain connected foreground components. |
+| **6. External CDN fonts in standalone HTML** | Offline mobile HTML viewers block `fonts.googleapis.com` and fall back to thin system `Roboto`. | **Base64-embed Latin WOFF2 `@font-face` rules** directly inside standalone `.html` files and verify `document.fonts.check(...)` with `offline: true`. |
+| **7. `loading="lazy"` on inline data-URI images** | Inline `data:image/webp;base64,...` images marked `loading="lazy"` can fail to decode in full-page screenshots or WebViews. | Never put `loading="lazy"` on inline base64 images. |
+| **8. Grid/Flex column axis traps** | A `flex: 1 1 160px` input flips to `160px` TALL when switching to `flex-direction: column` on mobile; grid children without `min-inline-size: 0` blow out `360px` containers under large text. | Always set `min-inline-size: 0` on grid/flex children and reset `flex: 0 0 auto` on stacked mobile inputs. |
 
 ---
 
 ## Standard Workflow
 
-### 1. Inventory Every Element (Text vs. Copy/Crop Image)
-List every panel element and classify it strictly into two buckets:
-- **Live HTML/CSS:** Headings, eyebrows, body paragraphs, nav links, stats, forms, inputs, pills, buttons, dividers, simple geometric shapes (solid circles, straight slant lines, rounded card frames).
-- **Direct Image Crop (`assets/*.png` or `.webp`):** Illustrations, characters/faces, lanterns, dials, compasses, red silk textures, photos.
+### 1. Inventory Elements (Live Responsive Flow vs. Direct Image Crop)
+- **Live HTML/CSS:** Navbar, headings, subtitles, paragraphs, stats, forms, inputs, pills, buttons, timelines, link columns, copyright bar.
+- **Scalable Edge-to-Edge Display Wordmarks:** For giant full-width graphic wordmarks (`HORSE`, footer `LUCKDAY`) that must span `100%` width without ever clipping at `360px`, render them in a responsive `<svg viewBox="...">` using the embedded WOFF2 font (with an accessible `<h1>` / `aria-label`).
+- **Direct Image Crops (`assets_clean/*.png`):** Characters/illustrations, dials, brass compasses, lanterns, textured cards, photos.
 
-### 2. Sample Exact Tokens
-Measure from the source image (via Python + PIL/NumPy):
-- Hex colors for backgrounds, text, accents, borders, and glows.
-- Bounding boxes `(x0, y0, x1, y1)` for each text block, button, and cropped image.
-- Match **font family + weight + cap-height + tracking** (do not confuse em-box `font-size` with rendered glyph height).
+### 2. Clean & Verify Every Asset Crop First
+- Inspect every cropped PNG on a high-contrast teal background (`#236e55`).
+- Run a script asserting **zero leftover text pixels** in every crop where live HTML will sit nearby.
 
-### 3. Build Clean Semantic HTML + Native-Stage CSS
-- Keep all text selectable, semantic (`<h1>`, `<h2>`, `<p>`, `<nav>`, `<form>`, `<button>`, `<a>`), and crisp.
-- For fixed-artboard previews that must look identical on both desktop and `360px` phones, wrap each panel in:
-  ```css
-  .artboard {
-    position: relative;
-    inline-size: 100%;
-    aspect-ratio: var(--native-w) / var(--native-h);
-    overflow: clip;
-  }
-  .artboard-stage {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    width: calc(var(--native-w) * 1px);
-    height: calc(var(--native-h) * 1px);
-    transform-origin: 0 0;
-    transform: scale(var(--scale, 1));
-  }
-  ```
-- For standalone single-file `.html` exports, inline CSS, images (`data:image/webp;base64,...`), and Latin WOFF2 fonts (`data:font/woff2;base64,...`).
-- Keep any onion-skin toggle HUD **collapsed by default** in a small corner pill so it never covers footer text or mobile controls.
+### 3. Build Responsive Layout + Offline Standalone Bundle
+- Embed Latin WOFF2 fonts (`@font-face` base64) and WebP data URIs (`quality=92`) directly in standalone `.html` outputs.
+- Keep the page completely clean — do not leave floating debug HUDs (`Inspect`) blocking the hero or footer in production exports.
 
-### 4. Verify with Onion-Skin + Offline Mobile Check
-1. **Desktop `1:1` Onion-Skin Sheet:** Generate 3 side-by-side columns (**Reconstructed**, **50% Onion-Skin Overlap**, **Difference Cancel `|Ref - HTML|`**) with labels placed **above** thumbnails.
-2. **Focus on words & divs, not noise:** Check that headings, body lines, button boxes, form borders, and cropped images line up cleanly with zero doubled text, zero cut-off faces/bezels, and zero clipped headers.
-3. **Offline `360px` Mobile Render:** Load the standalone HTML in headless Chromium with `offline=True`, `viewport={width: 360, height: 800}`, confirm `document.fonts.check(...)` is `true` for every embedded font, and inspect the rendered PNGs for button wrapping or text collisions.
+### 4. Automated 4-Viewport + `135%` Large-Text QA Audit
+Run headless Chromium (`offline=True`) across **all 4 conditions**:
+1. `360×800` Mobile (`100%`)
+2. `360×800` Mobile (**`135%` Android large-text stress test**)
+3. `768×1024` Tablet
+4. `1440×900` Desktop
+
+Assert **0 issues** on every viewport:
+- `document.documentElement.scrollWidth <= document.documentElement.clientWidth` (zero horizontal overflow)
+- Zero button text overflow (`btn.scrollWidth <= btn.clientWidth`)
+- Zero text clipped outside viewport (`left >= 0`, `right <= innerWidth`)
+- Zero text-vs-text or text-vs-image bounding-box collisions
+- All embedded fonts loaded (`document.fonts.check(...) === true`) and all `<img>` elements decoded (`naturalWidth > 0`)
+- Visually inspect rendered mobile and desktop screenshots before finishing.
